@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSC134 Chapter 9 Interactive Learning</title>
+<style>
+:root{--p:#4f46e5;--p2:#7c3aed;--bg:#f6f7fb;--card:#fff;--text:#172033;--muted:#657089;--good:#15803d;--bad:#b91c1c;--warn:#b45309}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--p),var(--p2));color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(1.6rem,4vw,2.7rem)} .sub{opacity:.9;margin-top:6px}.badge{background:#ffffff22;border:1px solid #ffffff55;padding:8px 12px;border-radius:999px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px auto}.navbtn{border:0;background:white;padding:11px 14px;border-radius:12px;cursor:pointer;box-shadow:0 2px 8px #00000012;font-weight:650}.navbtn.active{background:var(--p);color:white}
+main{padding:0 18px 40px}.screen{display:none}.screen.active{display:block}.card{background:var(--card);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #17203312}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.topic{cursor:pointer;border:2px solid transparent;transition:.15s}.topic:hover{transform:translateY(-2px);border-color:#c7d2fe}
+.icon{font-size:2rem}.small{color:var(--muted);font-size:.94rem}.progress{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,var(--p),#06b6d4);width:0}
+button.action{border:0;background:var(--p);color:white;padding:11px 16px;border-radius:12px;font-weight:700;cursor:pointer}button.secondary{background:#e8eafc;color:#3730a3}button.hint{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+.choice{display:block;width:100%;text-align:left;margin:9px 0;padding:13px;border:2px solid #e5e7eb;background:white;border-radius:12px;cursor:pointer}.choice:hover{border-color:#a5b4fc}.choice.correct{border-color:#22c55e;background:#f0fdf4}.choice.wrong{border-color:#ef4444;background:#fef2f2}
+.feedback{margin-top:12px;padding:12px;border-radius:12px;display:none}.feedback.good{display:block;background:#ecfdf5;color:#166534}.feedback.bad{display:block;background:#fef2f2;color:#991b1b}.feedback.info{display:block;background:#eff6ff;color:#1e40af}
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:20px 0}.step{padding:15px 18px;border-radius:14px;background:#eef2ff;font-weight:800}.arrow{font-size:1.4rem}
+.flip{min-height:145px}.flip strong{font-size:1.08rem}.tag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:5px 9px;margin:3px;font-size:.84rem}
+.stat{font-size:1.7rem;font-weight:850}.center{text-align:center}.hidden{display:none!important}.matchrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:8px 0}.matchrow select{padding:10px;border-radius:10px;border:1px solid #cbd5e1;width:100%}
+footer{text-align:center;color:var(--muted);padding:25px}.heroBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:600px){.matchrow{grid-template-columns:1fr}.card{padding:16px}}
+.student-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.student-form label{font-weight:700}.student-form input{width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+.result-table{width:100%;border-collapse:collapse;margin:14px 0}.result-table th,.result-table td{border:1px solid #d1d5db;padding:9px;text-align:left}.result-table th{background:#f3f4f6}
+.certificate{border:3px solid #4f46e5;padding:24px;border-radius:18px;background:white}.certificate h2{color:#3730a3}
+.syncbox{margin-top:14px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1}.syncok{background:#ecfdf5;border-color:#86efac;color:#166534}.syncwarn{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+@media print{header,nav,footer,#challenge .card:first-child,.no-print{display:none!important}body{background:white}.wrap{max-width:none}.screen{display:none!important}#challenge.screen{display:block!important}#challengeBox .card{display:none!important}#challengeBox #finalResult{display:block!important;box-shadow:none;margin:0;padding:0}.certificate{border:2px solid #333}.action{display:none!important}}
+</style>
+
+<style id="mobile-ready-enhancements">
+html{-webkit-text-size-adjust:100%;box-sizing:border-box}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;max-width:100%;overflow-x:hidden}
+img,svg,video,canvas{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit}
+button,.btn,input,select{min-height:48px}
+button,.btn{touch-action:manipulation}
+input,select,textarea{font-size:16px!important;max-width:100%}
+.card,.panel,.topic-card,.question-card,.result-card{max-width:100%}
+pre,code,.submission-code{overflow-wrap:anywhere;word-break:break-word}
+@media (max-width:700px){
+  body{font-size:16px}
+  header,main,.container,.wrap,.content{width:100%!important;max-width:100%!important;padding-left:14px!important;padding-right:14px!important}
+  nav,.nav,.tabs,.nav-buttons{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+  nav button,.nav button,.tabs button,.nav-buttons button{flex:1 1 calc(50% - 8px);min-width:120px}
+  .grid,.topics-grid,.cards,.row,.form-row{grid-template-columns:1fr!important;flex-direction:column!important}
+  .option,.answer-option,.choice,.quiz-option{width:100%!important;min-height:52px!important;text-align:left!important;padding:12px 14px!important;margin:7px 0!important}
+  .card,.panel,.topic-card,.question-card,.result-card{width:100%!important;margin-left:0!important;margin-right:0!important;padding:16px!important}
+  h1{font-size:clamp(1.55rem,7vw,2rem)!important;line-height:1.15}
+  h2{font-size:clamp(1.3rem,6vw,1.65rem)!important}
+  table{display:block;max-width:100%;overflow-x:auto}
+}
+@media (max-width:420px){
+  nav button,.nav button,.tabs button,.nav-buttons button{flex-basis:100%}
+  header,main,.container,.wrap,.content{padding-left:10px!important;padding-right:10px!important}
+}
+@supports(padding:max(0px)){
+ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+}
+</style>
+
+</head>
+<body>
+<header><div class="wrap top"><div><h1>CSC134 • Chapter 9</h1><div class="sub">Security, Privacy, Ethics & Ergonomics — Interactive Learning</div></div><div class="badge">Learn • Practice • Master</div></div></header>
+<main class="wrap">
+<nav>
+<button class="navbtn active" data-screen="home">🏠 Home</button>
+<button class="navbtn" data-screen="learn">📘 Learn</button>
+<button class="navbtn" data-screen="practice">🧠 Practice</button>
+<button class="navbtn" data-screen="classify">🎮 Classify</button>
+<button class="navbtn" data-screen="challenge">🏆 Challenge</button>
+</nav>
+
+<section id="home" class="screen active">
+<div class="card"><h2>Student Registration</h2>
+<p>Enter your details before beginning. Your name and Student ID will appear on the final completion result.</p>
+<div class="student-form">
+<label>Student Name<input id="studentName" type="text" placeholder="e.g. Nur Aisyah" autocomplete="name"></label>
+<label>Student ID<input id="studentId" type="text" placeholder="e.g. 2026123456" autocomplete="off"></label>
+</div>
+<div id="studentMsg" class="feedback"></div>
+<div class="heroBtns"><button class="action" onclick="saveStudent()">Save & Start Learning</button></div></div>
+<div class="card"><h2>Welcome to Chapter 9</h2>
+<p>This app supports Chapter 9: Security, Privacy, Ethics & Ergonomics. Work through short lessons, check your understanding, classify key concepts and situations, then attempt randomized practice and the final challenge.</p>
+<div class="heroBtns"><button class="action" onclick="go('learn')">Start Learning</button><button class="action secondary" onclick="go('practice')">Quick Practice</button></div></div>
+<div class="grid">
+<div class="card center"><div class="stat" id="bestScore">0%</div><div class="small">Best Challenge Score</div></div>
+<div class="card center"><div class="stat" id="attempts">0</div><div class="small">Challenge Attempts</div></div>
+<div class="card center"><div class="stat" id="mastery">0/8</div><div class="small">Topics Opened</div></div>
+</div>
+<div class="card"><h3>Your progress</h3><div class="progress"><div class="bar" id="progressBar"></div></div><p class="small" id="progressText">Start with Topic 1.</p></div>
+</section>
+
+<section id="learn" class="screen">
+<div class="card"><h2>📘 Learning Path</h2><p>Select a topic. Each lesson is concise and based on the Chapter 9 learning outcomes.</p></div>
+<div id="topicGrid" class="grid"></div>
+<div id="lessonBox"></div>
+</section>
+
+<section id="practice" class="screen">
+<div class="card"><h2>🧠 Random Practice</h2><p>Questions change order each time. Use <b>Hint</b> if you need help. An explanation appears after you answer.</p>
+<button class="action" onclick="startPractice()">New Practice Set</button></div>
+<div id="practiceBox"></div>
+</section>
+
+<section id="classify" class="screen">
+<div class="card"><h2>🎮 Security, Privacy, Ethics & Ergonomics Classifier</h2><p>Match each description to the correct Chapter 9 security, privacy, ethics, or ergonomics concept.</p></div>
+<div class="card" id="matchBox"></div>
+</section>
+
+<section id="challenge" class="screen">
+<div class="card"><h2>🏆 Chapter 9 Challenge</h2><p>30 questions randomly selected for each attempt. Complete the challenge to generate a personalized result screen with your Name, Student ID, score, date/time, learning progress and a unique submission code.</p><button class="action" onclick="startChallenge()">Start Challenge</button></div>
+<div id="challengeBox"></div>
+</section>
+</main>
+<footer>CSC134 • Computers and Information Processing • Chapter 9 Learning App • Central Class Record Edition</footer>
+
+<script>
+
+const LECTURER_ENDPOINT = "https://script.google.com/macros/s/AKfycbwGluJZdCUzR8bCtshTss-DR7-CM9MIhwMtqi5yCsMxhcw1iZrahGMxkp8ePLMve7OCGQ/exec";
+function centralEnabled(){return LECTURER_ENDPOINT.startsWith("https://script.google.com/")}
+let student = JSON.parse(localStorage.getItem("cscCh9Student")||'{"name":"","id":""}');
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+function loadStudent(){
+ document.getElementById("studentName").value=student.name||"";
+ document.getElementById("studentId").value=student.id||"";
+}
+function saveStudent(){
+ let name=document.getElementById("studentName").value.trim(), id=document.getElementById("studentId").value.trim();
+ let m=document.getElementById("studentMsg");
+ if(name.length<2 || id.length<3){m.className="feedback bad";m.textContent="Please enter both your full name and Student ID.";return false}
+ student={name,id};localStorage.setItem("cscCh9Student",JSON.stringify(student));
+ m.className="feedback good";m.textContent="Student details saved. You may begin the learning activities.";
+ setTimeout(()=>go("learn"),500);return true
+}
+function requireStudent(){
+ student=JSON.parse(localStorage.getItem("cscCh9Student")||'{"name":"","id":""}');
+ if(!student.name||!student.id){go("home");let m=document.getElementById("studentMsg");m.className="feedback bad";m.textContent="Please enter your Name and Student ID before starting the final challenge.";return false}
+ return true
+}
+
+async function sendToLecturer(result){
+ const status=document.getElementById("centralStatus");
+ if(!centralEnabled()){
+   if(status){status.className="syncbox syncwarn";status.innerHTML="<b>Central record not configured yet.</b> This result is saved locally and can still be printed. Lecturer: add the Google Apps Script Web App URL to LECTURER_ENDPOINT in index.html."}
+   return;
+ }
+ if(status){status.className="syncbox";status.textContent="Sending result to lecturer record…"}
+ const payload={
+   course:"CSC134",chapter:"Chapter 9 - Security, Privacy, Ethics & Ergonomics",
+   name:result.name,studentId:result.id,score:result.score,correct:result.correct,total:30,
+   completedAt:new Date().toISOString(),clientAttempt:result.attempt,submissionCode:result.code,
+   topicsOpened:result.topics
+ };
+ try{
+   await fetch(LECTURER_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+   if(status){status.className="syncbox syncok";status.innerHTML="<b>Submission sent.</b> The result has been sent to the lecturer-controlled class record. Keep the PDF/result screen as your submission evidence."}
+   localStorage.setItem("cscCh9LastCentralSend",JSON.stringify(payload));
+ }catch(err){
+   if(status){status.className="syncbox syncwarn";status.innerHTML="<b>Could not send automatically.</b> Check the Internet connection and keep the PDF/result screen. You can use “Send Again” below."}
+ }
+}
+function resendLast(){
+ const raw=localStorage.getItem("cscCh9LastResult");if(!raw)return;
+ sendToLecturer(JSON.parse(raw));
+}
+
+function submissionCode(name,id,pct){
+ let s=(name+"|"+id+"|"+pct+"|"+new Date().toISOString().slice(0,10)).toUpperCase(),h=0;
+ for(let i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;
+ return "CSC134-"+Math.abs(h).toString(36).toUpperCase().padStart(6,"0").slice(0,6);
+}
+
+const topics=[{"icon":"🧭","title":"1. Technology Concerns","html":"<h3>People, technology and responsibility</h3><p>Computer technology brings major benefits, but its use also creates concerns that users and organizations must manage. Four important areas in this chapter are <b>privacy, security, ethics, and ergonomics</b>.</p><p><b>Privacy</b> concerns personal information, <b>security</b> protects systems and information, <b>ethics</b> guides responsible technology use, and <b>ergonomics</b> focuses on comfort, efficiency, and safety in the workplace.</p>"},{"icon":"🦠","title":"2. Cybercrime & Malware","html":"<h3>Threats to computers and users</h3><p><b>Malware</b> is malicious software designed to damage, disrupt, spy on, or misuse computer systems. A <b>virus</b> attaches to files or programs and spreads when they are used, while a <b>worm</b> can replicate and spread independently.</p><p>A <b>Trojan horse</b> appears legitimate but hides malicious code. An infected computer remotely controlled by an attacker can become a <b>zombie</b>; many zombies form a <b>botnet</b>. Other cybercrimes include <b>DoS attacks, rogue Wi-Fi hotspots, identity theft, Internet scams, cyberbullying, and data manipulation</b>.</p>"},{"icon":"🔐","title":"3. Protecting Computer Security","html":"<h3>Restrict, encrypt, prepare and protect</h3><p>Security measures reduce unauthorized access and data loss. Access can be restricted using <b>passwords</b> and <b>biometric scanning</b> such as fingerprint or iris recognition. Weak or common passwords can be vulnerable to attacks such as dictionary attacks.</p><p><b>Encryption</b> converts information into an unreadable form for people without the key. It can protect email, files, websites using HTTPS, wireless networks, and VPN connections. Security planning also includes anticipating disasters and maintaining backups to reduce data loss.</p>"},{"icon":"👤","title":"4. Privacy: Accuracy, Property & Access","html":"<h3>Responsible handling of personal data</h3><p><b>Privacy</b> concerns how information about individuals is collected and used. The chapter highlights three primary issues: <b>accuracy, property, and access</b>.</p><p><b>Accuracy</b> asks whether collected information is correct and secure. <b>Property</b> asks who owns data and has rights to it. <b>Access</b> concerns who is allowed to view or use information and the responsibilities of those controlling it.</p>"},{"icon":"🗃️","title":"5. Databases, Internet & Privacy","html":"<h3>Digital traces and personal profiles</h3><p>Organizations can collect large amounts of personal information from transactions, services, searches, and online activity. Data brokers may combine information to create <b>electronic profiles</b>, raising concerns about consent, accuracy, mistaken identity, and identity theft.</p><p>Web use can also leave traces such as <b>history files, browser cache, temporary files, and cookies</b>. First-party cookies come from the site being visited, while third-party or tracking cookies can be associated with other organizations. <b>Spyware</b> can secretly monitor user activity.</p>"},{"icon":"🌐","title":"6. Online Identity & Privacy Laws","html":"<h3>Your persistent digital identity</h3><p><b>Online identity</b> includes information people voluntarily post about themselves. Search and archiving can make information remain discoverable for a long time, so users should consider what they disclose.</p><p>The source chapter introduces U.S. privacy-law examples for different records: the <b>Gramm-Leach-Bliley Act</b> for personal financial information, <b>HIPAA</b> for medical information, and <b>FERPA</b> for educational records. These examples show how privacy protection can depend on the type of information involved.</p>"},{"icon":"⚖️","title":"7. Computer Ethics & Intellectual Property","html":"<h3>Using digital content responsibly</h3><p><b>Computer ethics</b> concerns morally acceptable use of computers and information. <b>Copyright</b> gives creators rights over the use and distribution of their work, while <b>software piracy</b> is unauthorized copying or distribution of software.</p><p><b>Digital rights management (DRM)</b> controls access to electronic media. <b>Plagiarism</b> means presenting another person's work or ideas as your own without proper credit. It can be avoided by citing sources, using quotation marks when appropriate, paraphrasing correctly, and including references.</p>"},{"icon":"🪑","title":"8. Ergonomics & Health","html":"<h3>Safer and healthier computer use</h3><p><b>Ergonomics</b> applies comfort, efficiency, and safety to workplace design. Good computer use should consider posture, equipment placement, repeated movements, and prolonged screen viewing.</p><p>Health concerns discussed in the chapter include <b>repetitive strain injury (RSI)</b>, <b>tendonitis</b>, <b>carpal tunnel syndrome (CTS)</b>, and <b>computer vision syndrome (CVS)</b>. Appropriate workstation habits and regular breaks can help reduce strain.</p>"}];
+
+const bank=[{"level":"C1","q":"Which four concerns are emphasized when considering the impact of computer technology?","o":["Privacy, security, ethics, and ergonomics","Storage, printing, gaming, and coding","Bandwidth, topology, DNS, and routing","CPU, RAM, ROM, and cache"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"The chapter organizes people-related technology concerns around privacy, security, ethics, and ergonomics."},{"level":"C1","q":"Which term concerns the collection and use of data about individuals?","o":["Privacy","Ergonomics","Bandwidth","Topology"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Privacy focuses on personal information and how it is collected and used."},{"level":"C1","q":"Which term refers to protecting systems and information from theft or danger?","o":["Security","Plagiarism","Ergonomics","Copyright"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Security protects individuals, organizations, systems, and information."},{"level":"C1","q":"What is malware?","o":["Software designed to damage, disrupt, spy on, or misuse systems","Software used only to create presentations","A physical networking cable","A type of ergonomic chair"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Malware is malicious software intended to harm or misuse systems."},{"level":"C1","q":"Which malicious program commonly attaches itself to files or programs?","o":["Virus","Worm","Cookie","Firewall"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A virus attaches to files or programs and spreads when infected content is used."},{"level":"C1","q":"Which malicious program can self-replicate and spread without attaching to another program?","o":["Worm","Virus","Trojan horse","Cookie"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A worm can spread independently by replicating itself."},{"level":"C1","q":"Which threat appears to be legitimate software but contains malicious code?","o":["Trojan horse","Firewall","VPN","Backup"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A Trojan horse disguises malicious code as legitimate software."},{"level":"C1","q":"What is a zombie computer?","o":["An infected computer controlled remotely by an attacker","A computer with no operating system","A computer used only for backups","A disconnected printer server"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A zombie is an infected computer that can be remotely controlled."},{"level":"C1","q":"What is a group of remotely controlled zombie computers called?","o":["Botnet","Intranet","Database","Firewall"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A botnet is a collection of compromised zombie computers."},{"level":"C1","q":"What does a denial-of-service attack attempt to do?","o":["Slow or stop a system or network by overwhelming it","Improve website response time","Encrypt a backup file","Correct inaccurate records"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A DoS attack attempts to make a service unavailable, often by flooding it with requests."},{"level":"C1","q":"What is a rogue Wi-Fi hotspot?","o":["A deceptive wireless network that can capture user information","A secure company VPN","A biometric scanner","An encrypted backup device"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A rogue hotspot can imitate legitimate Wi-Fi and intercept information."},{"level":"C1","q":"Which security method uses unique human characteristics?","o":["Biometric scanning","Software piracy","Packetization","Cookie tracking"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Biometrics can use characteristics such as fingerprints or iris patterns."},{"level":"C1","q":"What is encryption?","o":["Coding information so unauthorized people cannot read it","Deleting every copy of a file","Making a password shorter","Compressing a picture"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Encryption transforms information into an unreadable form without the appropriate key."},{"level":"C1","q":"Which Web protocol indicates a secured HTTP connection?","o":["HTTPS","HTTP only","FTP","DNS"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"HTTPS provides protected Web communication using encryption."},{"level":"C1","q":"Which technology creates a protected private connection over a public network?","o":["VPN","Cookie","Virus","Botnet"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A VPN creates an encrypted private connection across another network."},{"level":"C1","q":"Which privacy issue asks whether collected information is correct?","o":["Accuracy","Property","Access","Ergonomics"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Accuracy concerns the correctness and security of collected data."},{"level":"C1","q":"Which privacy issue asks who owns data or has rights to it?","o":["Property","Accuracy","Access","Security"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Property concerns ownership and rights over data and information."},{"level":"C1","q":"Which privacy issue concerns who may view or use information?","o":["Access","Property","Accuracy","Copyright"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Access concerns who is permitted to use information and how controllers manage it."},{"level":"C1","q":"What is an electronic profile?","o":["A collection of information about an individual assembled from data","A type of computer monitor","A password encryption key","A workplace furniture plan"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Organizations or data brokers can combine collected data into electronic profiles."},{"level":"C1","q":"What is a cookie in Web browsing?","o":["A small data file stored by a website in connection with browsing","A computer virus that always deletes files","A biometric identifier","A type of backup tape"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Cookies are small data files associated with website visits."},{"level":"C1","q":"Which type of cookie is generated by the website being visited?","o":["First-party cookie","Third-party cookie","Virus cookie","Biometric cookie"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"First-party cookies originate from the site the user is visiting."},{"level":"C1","q":"What does spyware do?","o":["Secretly monitors and collects user information","Improves keyboard posture","Creates secure backups only","Prevents all Internet access"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Spyware secretly observes activity and can collect personal information."},{"level":"C1","q":"What is online identity?","o":["Information about a person that is presented or posted online","A physical ID card only","A network topology","An encryption algorithm"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Online identity includes information people make available about themselves online."},{"level":"C1","q":"Which U.S. law example in the chapter protects medical records?","o":["HIPAA","FERPA","DMCA","Gramm-Leach-Bliley Act"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"HIPAA is presented in the chapter as a law protecting medical information."},{"level":"C1","q":"Which U.S. law example in the chapter concerns educational records?","o":["FERPA","HIPAA","DMCA","CFAA"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"FERPA is presented as protecting educational records from inappropriate disclosure."},{"level":"C1","q":"What is computer ethics?","o":["Guidelines for morally acceptable use of computers","A method of increasing bandwidth","A type of malware","A database backup method"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Computer ethics guides responsible and morally acceptable technology use."},{"level":"C1","q":"What is software piracy?","o":["Unauthorized copying or distribution of software","Authorized software updating","Encrypting a legal software copy","Creating an original program"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Software piracy involves unauthorized copying or distribution."},{"level":"C1","q":"What does DRM help control?","o":["Access to electronic media","Desk height","Network cable length","Biometric characteristics"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Digital rights management controls access to digital content."},{"level":"C1","q":"What is plagiarism?","o":["Presenting another person's work or ideas as your own without proper credit","Using your own original work","Creating a secure password","Backing up files"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Plagiarism is using another person's work or ideas without proper acknowledgement."},{"level":"C1","q":"Which condition involves eye problems associated with prolonged computer use?","o":["Computer vision syndrome","Botnet syndrome","Data manipulation","Software piracy"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Computer vision syndrome can include blurred vision, dry eyes, and headaches."},{"level":"C2","q":"A university database contains student records. Only authorized staff should be able to change them. Which concern is most directly involved?","o":["Security","Ergonomics","Copyright","Bandwidth"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Controlling unauthorized access to sensitive records is a security issue."},{"level":"C2","q":"A student receives an infected USB file that attaches malicious code to programs when opened. Which malware best fits?","o":["Virus","Worm","Cookie","VPN"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A virus commonly attaches to files or programs and spreads when infected content runs."},{"level":"C2","q":"Malicious code spreads by itself through a campus network and consumes bandwidth. Which malware best fits?","o":["Worm","Virus","Trojan horse","DRM"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A worm self-replicates and can spread independently through networks."},{"level":"C2","q":"A free game looks legitimate but secretly installs malicious software. Which threat is illustrated?","o":["Trojan horse","Firewall","Backup","First-party cookie"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A Trojan horse disguises malicious code inside apparently legitimate software."},{"level":"C2","q":"Hundreds of infected computers are remotely coordinated to send attack traffic. What are they collectively called?","o":["Botnet","VPN","Intranet","Database"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A group of remotely controlled zombie computers forms a botnet."},{"level":"C2","q":"A website becomes unavailable after being flooded with an enormous number of requests. Which attack is most likely?","o":["Denial-of-service attack","Plagiarism","Biometric scan","File encryption"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Flooding a service so legitimate users cannot access it is characteristic of DoS."},{"level":"C2","q":"A fake public Wi-Fi network copies the name of a legitimate hotspot and captures usernames. Which threat is illustrated?","o":["Rogue Wi-Fi hotspot","VPN","Backup site","First-party cookie"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Rogue hotspots imitate trusted wireless networks to capture information."},{"level":"C2","q":"A criminal uses another person's personal details to open accounts in that person's name. Which cybercrime is illustrated?","o":["Identity theft","Ergonomics","Copyright","Compression"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Identity theft involves misusing another person's identifying information."},{"level":"C2","q":"An attacker changes information in a database without authorization. Which cybercrime best describes this?","o":["Data manipulation","Computer vision syndrome","DRM","Backup"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Unauthorized alteration of stored information is data manipulation."},{"level":"C2","q":"A user chooses a common dictionary word as a password. Which threat is especially relevant?","o":["Dictionary attack","Ergonomic injury","Copyright infringement","Cookie blocking"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Dictionary attacks systematically try common words as passwords."},{"level":"C2","q":"A lab wants an access method that is difficult to copy and is based on a person's physical characteristics. What should it use?","o":["Biometric scanning","A short password","A tracking cookie","A public hotspot"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Biometrics uses unique human characteristics such as fingerprints or iris patterns."},{"level":"C2","q":"A confidential file must remain unreadable if an unauthorized person obtains a copy. Which control is most appropriate?","o":["Encryption","Defragmentation","Plagiarism checking","Screen adjustment"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Encryption protects content by making it unreadable without the key."},{"level":"C2","q":"An employee uses public Wi-Fi but needs a protected connection to the company network. Which technology best fits?","o":["VPN","Virus","Cookie","Botnet"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A VPN can encrypt the connection between a remote user and an organization."},{"level":"C2","q":"A student record contains the wrong date of birth. Which privacy issue is illustrated?","o":["Accuracy","Property","Access","Ergonomics"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Incorrect personal information is an accuracy issue."},{"level":"C2","q":"A company debates whether it may sell customer information that it collected. Which privacy issue is most directly involved?","o":["Property","Accuracy","Ergonomics","RSI"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Questions about ownership and rights to data relate to property."},{"level":"C2","q":"An employee views personal records even though the employee has no job-related reason to see them. Which privacy issue is involved?","o":["Access","Accuracy","Property","Bandwidth"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Access concerns who is permitted to view or use personal information."},{"level":"C2","q":"A data broker combines shopping, search, and financial information about one person. What is being created?","o":["Electronic profile","Trojan horse","VPN tunnel","Ergonomic profile"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Combining information from sources can create an electronic profile."},{"level":"C2","q":"A website stores a small file from the site itself to remember a user's preferences. What is this?","o":["First-party cookie","Worm","Botnet","Biometric record"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"A cookie created by the visited site is a first-party cookie."},{"level":"C2","q":"An advertising company places a tracking file through a website to follow browsing activity across sites. Which concept best fits?","o":["Third-party tracking cookie","First-party cookie only","VPN","Backup"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Third-party cookies can be used by affiliated advertising services to track activity."},{"level":"C2","q":"Software secretly records a user's keystrokes and browsing activity. Which threat best fits?","o":["Spyware","Firewall","DRM","Ergonomics"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Spyware can monitor keystrokes, browsing, login details, and other personal information."},{"level":"C2","q":"A student posts personal information publicly and discovers it remains searchable years later. Which concept does this illustrate?","o":["Persistent online identity","Temporary RAM storage","Network topology","File compression"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Online information can remain discoverable through archiving and search."},{"level":"C2","q":"A U.S. organization is handling student educational records. Which law example from the chapter is most relevant?","o":["FERPA","HIPAA","DMCA","Gramm-Leach-Bliley Act"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"FERPA is the chapter's example concerning educational records."},{"level":"C2","q":"A U.S. healthcare organization is protecting patient medical records. Which law example from the chapter is most relevant?","o":["HIPAA","FERPA","DMCA","CFAA"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"HIPAA is the chapter's example concerning medical records."},{"level":"C2","q":"A person distributes unauthorized copies of commercial software to friends. Which issue is illustrated?","o":["Software piracy","Ergonomics","Data accuracy","Biometric access"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Unauthorized copying and distribution of software is software piracy."},{"level":"C2","q":"A digital publisher restricts copying and access to an e-book using technical controls. Which concept is illustrated?","o":["Digital rights management (DRM)","Computer vision syndrome","Botnet","Cookie cache"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"DRM uses controls to manage access to electronic media."},{"level":"C2","q":"A student copies several sentences from a website into an assignment without acknowledgement. Which issue is illustrated?","o":["Plagiarism","Encryption","Backup","Biometric scanning"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Using another person's words or ideas without credit is plagiarism."},{"level":"C2","q":"A student rewrites an author's idea in new words and clearly cites the source. Which practice is being demonstrated?","o":["Proper paraphrasing with attribution","Software piracy","Identity theft","Data manipulation"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Correct paraphrasing still acknowledges the original source."},{"level":"C2","q":"A user experiences wrist pain and tingling after prolonged repetitive keyboard work. Which condition from the chapter is most closely associated?","o":["Carpal tunnel syndrome","Computer vision syndrome","Identity theft","DoS"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"CTS involves pressure on nerves in the wrist and can cause tingling, weakness, and pain."},{"level":"C2","q":"A user develops dry eyes, blurred vision, and headaches after long periods looking at a monitor. Which condition best fits?","o":["Computer vision syndrome","Tendonitis","Botnet infection","Software piracy"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"CVS refers to eye-related problems associated with prolonged computer use."},{"level":"C2","q":"A workplace redesign adjusts chair, keyboard, monitor, and work habits to improve comfort and reduce strain. Which concept is being applied?","o":["Ergonomics","Encryption","Data manipulation","Copyright"],"a":0,"h":"Identify the Chapter 9 concept that best matches the description or situation.","e":"Ergonomics applies comfort, efficiency, and safety principles to workplace design."}];
+
+let opened=new Set(JSON.parse(localStorage.getItem("cscCh9Opened")||"[]"));
+function saveProgress(){localStorage.setItem("cscCh9Opened",JSON.stringify([...opened]));updateStats()}
+function updateStats(){
+ let best=+localStorage.getItem("cscCh9Best")||0, att=+localStorage.getItem("cscCh9Attempts")||0;
+ document.getElementById("bestScore").textContent=best+"%";document.getElementById("attempts").textContent=att;
+ document.getElementById("mastery").textContent=opened.size+"/8";document.getElementById("progressBar").style.width=(opened.size/8*100)+"%";
+ document.getElementById("progressText").textContent=opened.size===8?"All Chapter 9 learning topics opened. Try the Challenge!":`${opened.size} of 8 learning topics opened.`;
+}
+function go(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x.dataset.screen===id));scrollTo(0,0)}
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>go(b.dataset.screen));
+document.getElementById("topicGrid").innerHTML=topics.map((t,i)=>`<div class="card topic" onclick="openTopic(${i})"><div class="icon">${t.icon}</div><h3>${t.title}</h3><p class="small">Tap to study</p></div>`).join("");
+function openTopic(i){opened.add(i);saveProgress();document.getElementById("lessonBox").innerHTML=`<div class="card flip">${topics[i].html}<div class="heroBtns"><button class="action" onclick="go('practice');startPractice()">Check My Understanding</button></div></div>`;document.getElementById("lessonBox").scrollIntoView({behavior:"smooth"})}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function renderQuestion(q,idx,prefix,onAnswered){
+ let opts=q.o.map((x,i)=>`<button class="choice" data-i="${i}">${String.fromCharCode(65+i)}. ${x}</button>`).join("");
+ let html=`<div class="card" id="${prefix}${idx}"><div class="small">Question ${idx+1}</div><h3>${q.q}</h3>${opts}<button class="action hint" onclick="showHint('${prefix}',${idx})">💡 Hint</button><div class="feedback" id="${prefix}f${idx}"></div></div>`;
+ setTimeout(()=>{document.querySelectorAll(`#${prefix}${idx} .choice`).forEach(b=>b.onclick=()=>answer(q,idx,prefix,+b.dataset.i,onAnswered))},0);return html;
+}
+function showHint(prefix,idx){let box=document.getElementById(prefix+"f"+idx), qs=prefix==="p"?practiceQs:challengeQs;box.className="feedback info";box.textContent="Hint: "+qs[idx].h}
+function answer(q,idx,prefix,pick,onAnswered){
+ let card=document.getElementById(prefix+idx);if(card.dataset.done)return;card.dataset.done="1";
+ card.querySelectorAll(".choice").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");if(i===pick&&i!==q.a)b.classList.add("wrong")});
+ let f=document.getElementById(prefix+"f"+idx),ok=pick===q.a;f.className="feedback "+(ok?"good":"bad");f.innerHTML=`<b>${ok?"Correct!":"Not quite."}</b> ${q.e}`;onAnswered(ok)
+}
+let practiceQs=[],practiceScore=0,practiceDone=0;
+function startPractice(){practiceQs=shuffle(bank).slice(0,7);practiceScore=0;practiceDone=0;document.getElementById("practiceBox").innerHTML=practiceQs.map((q,i)=>renderQuestion(q,i,"p",practiceAnswered)).join("")}
+function practiceAnswered(ok){practiceDone++;if(ok)practiceScore++;if(practiceDone===practiceQs.length)document.getElementById("practiceBox").insertAdjacentHTML("beforeend",`<div class="card center"><h2>Practice Complete</h2><div class="stat">${practiceScore}/${practiceQs.length}</div><p>${practiceScore>=6?"Excellent recall.":"Review the explanations, then try a new randomized set."}</p><button class="action" onclick="startPractice()">Try Again</button></div>`)}
+let challengeQs=[],challengeScore=0,challengeDone=0;
+function startChallenge(){if(!requireStudent())return;const c1=shuffle(bank.filter(x=>x.level==="C1")).slice(0,15); const c2=shuffle(bank.filter(x=>x.level==="C2")).slice(0,15); challengeQs=shuffle([...c1,...c2]);challengeScore=0;challengeDone=0;document.getElementById("challengeBox").innerHTML=challengeQs.map((q,i)=>renderQuestion(q,i,"c",challengeAnswered)).join("")}
+function challengeAnswered(ok){
+ challengeDone++;if(ok)challengeScore++;
+ if(challengeDone===30){
+   let pct=Math.round((challengeScore/30)*100),best=Math.max(pct,+localStorage.getItem("cscCh9Best")||0),att=(+localStorage.getItem("cscCh9Attempts")||0)+1;
+   localStorage.setItem("cscCh9Best",best);localStorage.setItem("cscCh9Attempts",att);updateStats();
+   let now=new Date(), stamp=now.toLocaleString(), code=submissionCode(student.name,student.id,pct);
+   let studentAttemptKey="cscCh9Attempt_"+student.id, studentAttempt=(+localStorage.getItem(studentAttemptKey)||0)+1;
+   localStorage.setItem(studentAttemptKey,studentAttempt);
+   let status=pct>=80?"Strong mastery":pct>=60?"Good progress":"Review recommended";
+   let result={name:student.name,id:student.id,score:pct,correct:challengeScore,date:stamp,code,topics:opened.size,attempt:studentAttempt};
+   localStorage.setItem("cscCh9LastResult",JSON.stringify(result));
+   document.getElementById("challengeBox").insertAdjacentHTML("beforeend",`
+   <div class="card" id="finalResult">
+    <div class="certificate">
+     <div class="center"><div class="small">CSC134 • COMPUTERS AND INFORMATION PROCESSING</div><h2>Chapter 9 Completion Result</h2><p>Security, Privacy, Ethics & Ergonomics</p></div>
+     <table class="result-table">
+      <tr><th>Student Name</th><td>${escapeHtml(student.name)}</td></tr>
+      <tr><th>Student ID</th><td>${escapeHtml(student.id)}</td></tr>
+      <tr><th>Challenge Score</th><td><b>${pct}% (${challengeScore}/30)</b></td></tr>
+      <tr><th>Learning Topics Opened</th><td>${opened.size}/8</td></tr>
+      <tr><th>Performance</th><td>${status}</td></tr>
+      <tr><th>Attempt Number</th><td>${studentAttempt}</td></tr><tr><th>Completed</th><td>${escapeHtml(stamp)}</td></tr>
+      <tr><th>Submission Code</th><td><b>${code}</b></td></tr>
+     </table>
+     <p class="small">This result was generated by the CSC134 Chapter 9 Interactive Learning App. When central recording is configured, the class record assigns its own authoritative attempt number for each Student ID.</p>
+     <div id="centralStatus" class="syncbox">Preparing lecturer submission…</div>
+     <div class="heroBtns no-print">
+       <button class="action secondary" onclick="resendLast()">↻ Send Again</button>
+       <button class="action" onclick="window.print()">🖨️ Print / Save as PDF</button>
+       <button class="action secondary" onclick="startChallenge()">Try New Challenge</button>
+       <button class="action secondary" onclick="go('home')">Return Home</button>
+     </div>
+    </div>
+   </div>`);
+   document.getElementById("finalResult").scrollIntoView({behavior:"smooth"});sendToLecturer(result);
+ }
+}
+const matchItems=[["Protecting systems and information from unauthorized access","Security"],["Malware that self-replicates without attaching to a program","Worm"],["Coding data so it is unreadable without a key","Encryption"],["Privacy issue concerning correctness of personal data","Accuracy"],["Software that secretly monitors user activity","Spyware"],["Unauthorized copying or distribution of software","Software piracy"],["Using another person's work without proper credit","Plagiarism"],["Designing a workplace for comfort, efficiency, and safety","Ergonomics"]];
+const cats=["Security","Worm","Encryption","Accuracy","Spyware","Software piracy","Plagiarism","Ergonomics"];
+function buildMatch(){let items=shuffle(matchItems);document.getElementById("matchBox").innerHTML=items.map((x,i)=>`<div class="matchrow"><div>${x[0]}</div><select data-answer="${x[1]}"><option value="">Choose category…</option>${cats.map(c=>`<option>${c}</option>`).join("")}</select></div>`).join("")+`<div class="heroBtns"><button class="action" onclick="checkMatch()">Check Answers</button><button class="action secondary" onclick="buildMatch()">Shuffle</button></div><div id="matchFeedback"></div>`}
+function checkMatch(){let ss=[...document.querySelectorAll("#matchBox select")],n=ss.filter(s=>s.value===s.dataset.answer).length;ss.forEach(s=>s.style.borderColor=s.value===s.dataset.answer?"#22c55e":"#ef4444");document.getElementById("matchFeedback").innerHTML=`<div class="feedback info">You matched <b>${n}/${ss.length}</b> correctly. Green = correct; red = review and try again.</div>`}
+buildMatch();updateStats();loadStudent();
+</script>
+</body></html>
