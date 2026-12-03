@@ -188,7 +188,24 @@ function go(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remo
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>go(b.dataset.screen));
 document.getElementById("topicGrid").innerHTML=topics.map((t,i)=>`<div class="card topic" onclick="openTopic(${i})"><div class="icon">${t.icon}</div><h3>${t.title}</h3><p class="small">Tap to study</p></div>`).join("");
 function openTopic(i){opened.add(i);saveProgress();document.getElementById("lessonBox").innerHTML=`<div class="card flip">${topics[i].html}<div class="heroBtns"><button class="action" onclick="go('practice');startPractice()">Check My Understanding</button></div></div>`;document.getElementById("lessonBox").scrollIntoView({behavior:"smooth"})}
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+// V3.3: unbiased shuffle and balanced answer positions per attempt.
+function shuffle(a){
+ const out=[...a];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+ return out;
+}
+function randomizeAnswers(qs){
+ const slots=shuffle(Array.from({length:qs.length},(_,i)=>i%4));
+ // Randomly choose which letters receive the extra positions.
+ const letters=shuffle([0,1,2,3]);
+ return qs.map((q,i)=>{
+   const target=letters[slots[i]];
+   const distractors=shuffle(q.o.filter((_,j)=>j!==q.a));
+   distractors.splice(target,0,q.o[q.a]);
+   return {...q,o:distractors,a:target};
+ });
+}
+
 function renderQuestion(q,idx,prefix,onAnswered){
  let opts=q.o.map((x,i)=>`<button class="choice" data-i="${i}">${String.fromCharCode(65+i)}. ${x}</button>`).join("");
  let html=`<div class="card" id="${prefix}${idx}"><div class="small">Question ${idx+1}</div><h3>${q.q}</h3>${opts}<button class="action hint" onclick="showHint('${prefix}',${idx})">💡 Hint</button><div class="feedback" id="${prefix}f${idx}"></div></div>`;
@@ -201,10 +218,10 @@ function answer(q,idx,prefix,pick,onAnswered){
  let f=document.getElementById(prefix+"f"+idx),ok=pick===q.a;f.className="feedback "+(ok?"good":"bad");f.innerHTML=`<b>${ok?"Correct!":"Not quite."}</b> ${q.e}`;onAnswered(ok)
 }
 let practiceQs=[],practiceScore=0,practiceDone=0;
-function startPractice(){practiceQs=shuffle(bank).slice(0,7);practiceScore=0;practiceDone=0;document.getElementById("practiceBox").innerHTML=practiceQs.map((q,i)=>renderQuestion(q,i,"p",practiceAnswered)).join("")}
+function startPractice(){practiceQs=randomizeAnswers(shuffle(bank).slice(0,7));practiceScore=0;practiceDone=0;document.getElementById("practiceBox").innerHTML=practiceQs.map((q,i)=>renderQuestion(q,i,"p",practiceAnswered)).join("")}
 function practiceAnswered(ok){practiceDone++;if(ok)practiceScore++;if(practiceDone===practiceQs.length)document.getElementById("practiceBox").insertAdjacentHTML("beforeend",`<div class="card center"><h2>Practice Complete</h2><div class="stat">${practiceScore}/${practiceQs.length}</div><p>${practiceScore>=6?"Excellent recall.":"Review the explanations, then try a new randomized set."}</p><button class="action" onclick="startPractice()">Try Again</button></div>`)}
 let challengeQs=[],challengeScore=0,challengeDone=0;
-function startChallenge(){if(!requireStudent())return;const c1=shuffle(bank.filter(x=>x.level==="C1")).slice(0,15); const c2=shuffle(bank.filter(x=>x.level==="C2")).slice(0,15); challengeQs=shuffle([...c1,...c2]);challengeScore=0;challengeDone=0;document.getElementById("challengeBox").innerHTML=challengeQs.map((q,i)=>renderQuestion(q,i,"c",challengeAnswered)).join("")}
+function startChallenge(){if(!requireStudent())return;const c1=shuffle(bank.filter(x=>x.level==="C1")).slice(0,15); const c2=shuffle(bank.filter(x=>x.level==="C2")).slice(0,15); challengeQs=randomizeAnswers(shuffle([...c1,...c2]));challengeScore=0;challengeDone=0;document.getElementById("challengeBox").innerHTML=challengeQs.map((q,i)=>renderQuestion(q,i,"c",challengeAnswered)).join("")}
 function challengeAnswered(ok){
  challengeDone++;if(ok)challengeScore++;
  if(challengeDone===30){
